@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site technology profiles</title>
+<meta name="claude:search" content="A library of technology profiles of websites. The opening view is a gallery of every profiled site, each with a picture of its home page and what it is built on. Choosing a site shows the technologies detected with the evidence for each, tracker and account IDs, email and DNS, hosting, security headers, subdomains and the other hosts its pages contacted. A clean, light gallery and tabbed report; also a tech stack lookup or website technology detector.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a centered opening, then a gallery of site cards;
+   a chosen site shows a summary band, pill tabs and one panel per tab.
+   All content comes from library.json and the files it names, published beside this page. */
+:root{
+  /* One light theme. Neutrals carry the interface; a hue always means something:
+     the five --kind-* hues say what kind of technology a thing is, and good, caution and bad say its state. */
+  --bg:#f5f6f8; --surface:#ffffff; --soft:#eef0f3; --ink:#171a21; --muted:#626a78; --line:#dfe2e8;
+  --accent:#171a21; --accent-ink:#ffffff; --accent-soft:#e7e9ee;
+  --kind-commerce:#c2378f; --kind-audience:#dd7a17; --kind-build:#6a54dc; --kind-delivery:#1f78d1; --kind-trust:#0c8c8c; --kind-other:#9aa1ad;
+  --good:#1d7f45; --good-soft:#e2f3e8; --warn:#8a5a00; --warn-soft:#fbf1d8; --bad:#b3362c; --bad-soft:#fbe8e5;
+  --display:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --shadow:0 1px 2px rgba(23,26,33,.05),0 10px 28px rgba(23,26,33,.08);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
+[hidden]{display:none !important}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 72px;display:flex;flex-direction:column;gap:28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font:700 16px/1 var(--display);color:var(--ink);letter-spacing:-.01em}
+.brand,.brand:hover{text-decoration:none}
+.top span{font-size:13px;color:var(--muted)}
+
+/* opening */
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:28px 0 8px}
+.tag{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+h1{font:700 clamp(32px,5.2vw,54px)/1.06 var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1 em{font-style:normal;color:var(--muted)}
+.lede{color:var(--muted);margin:0;max-width:60ch;font-size:16px}
+.hint{font-size:13px;color:var(--muted);margin:0;max-width:60ch}
+
+/* gallery */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 22px}
+.site{display:flex;flex-direction:column;gap:10px;color:var(--ink);min-width:0;text-decoration:none}
+.shot{aspect-ratio:16/10;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;display:flex;align-items:center;justify-content:center;transition:box-shadow .15s ease,transform .15s ease}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot span{font:600 20px var(--display);color:var(--muted);padding:12px;overflow-wrap:anywhere;text-align:center}
+a.site:hover .shot{box-shadow:var(--shadow);transform:translateY(-2px)}
+.site .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.site b{font:600 15px/1.3 var(--body);overflow-wrap:anywhere}
+.site .count{font:400 12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.site .sub{font-size:13px;color:var(--muted);margin:0}
+@media (prefers-reduced-motion: reduce){.shot{transition:none} a.site:hover .shot{transform:none}}
+
+/* kinds of technology: a dot, a legend and a bar of a site's mix, each in the kind's hue */
+.dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--kind-other);margin-right:7px}
+[data-kind="commerce"]{--kind:var(--kind-commerce)} [data-kind="audience"]{--kind:var(--kind-audience)} [data-kind="build"]{--kind:var(--kind-build)}
+[data-kind="delivery"]{--kind:var(--kind-delivery)} [data-kind="trust"]{--kind:var(--kind-trust)} [data-kind="other"]{--kind:var(--kind-other)}
+.dot[data-kind],.mix i[data-kind]{background:var(--kind)}
+.mix{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden}
+.mix i{display:block;min-width:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center}
+.legend b{font-weight:500;color:var(--ink);margin-right:5px}
+
+/* finding sites, what they share, and comparing two */
+.action{margin-left:auto;font:500 14px/1 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 14px;text-decoration:none}
+.action:hover{border-color:var(--ink)}
+#library{display:flex;flex-direction:column;gap:22px}
+#library .hero{padding-bottom:0}
+.card>.chips button.chip{font-family:var(--body);font-weight:500}
+button.chip{border:1px solid transparent;cursor:pointer;gap:6px}
+button.chip:hover{border-color:var(--ink)}
+button.chip[aria-pressed="true"]{background:var(--ink);color:var(--accent-ink)}
+button.chip .mono{color:var(--muted)}
+button.chip[aria-pressed="true"] .mono{color:var(--accent-ink);opacity:.7}
+#compare{display:flex;flex-direction:column;gap:24px}
+.versus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.versus .chips{flex-direction:column;align-items:flex-start}
+.versus h3{display:block;overflow-wrap:anywhere}
+.versus .card>.chips .chip{font-family:var(--body);font-weight:500}
+#compare-result{display:flex;flex-direction:column;gap:20px}
+.where{display:block;color:var(--muted);font-size:12.5px}
+
+/* a site */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:4px}
+.bar a{font-weight:500;text-decoration:none}
+.bar label{color:var(--muted);font-size:13px;margin-left:auto}
+.bar select{font:500 14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;max-width:100%}
+.title{display:flex;gap:28px;align-items:center;justify-content:space-between}
+.title .words{display:flex;flex-direction:column;gap:10px;min-width:0}
+.title h1{font-size:clamp(30px,4.6vw,48px)}
+.title .shot{width:300px;flex:none}
+.eyebrow{font:500 12px/1.3 var(--mono);color:var(--muted);letter-spacing:.03em;text-transform:uppercase}
+#profile{display:flex;flex-direction:column;gap:24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.fact b{font:700 22px/1.2 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fact span{font-size:13px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{display:inline-flex;align-items:center;gap:7px;font:500 14px/1 var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer}
+nav button:hover{border-color:var(--ink)}
+nav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--accent-ink)}
+nav button[aria-selected="true"] .n{color:var(--accent-ink);opacity:.7}
+nav button .n{font:400 12px var(--mono);color:var(--muted)}
+section{display:none;flex-direction:column;gap:16px}
+section.on{display:flex}
+.icon{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h2{display:flex;align-items:center;gap:10px;font:700 24px/1.2 var(--display);letter-spacing:-.02em;margin:0}
+h2 .icon{width:24px;height:24px;stroke-width:1.6}
+h3{font:600 15px/1.3 var(--body);margin:0}
+p{margin:0;max-width:68ch}
+section>p{color:var(--muted)}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 14px;font-size:14px;max-width:none}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:22px;color:var(--muted);text-align:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h3{display:flex;align-items:center}
+.card h3 .n{font:400 12px var(--mono);color:var(--muted);margin-left:6px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:500 12px var(--body);color:var(--muted);text-align:left;padding:6px 14px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+tr:last-child td{border-bottom:0}
+.tech table{table-layout:fixed;min-width:640px}
+.products table{min-width:680px;table-layout:fixed}
+.products th:nth-child(1){width:46%} .products th:nth-child(2){width:16%} .products th:nth-child(3){width:17%} .products th:nth-child(4){width:10%}
+.products th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.products th button:hover{color:var(--ink)}
+.products th button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.products th[aria-sort="ascending"],.products th[aria-sort="descending"]{color:var(--ink)}
+.products th[aria-sort="ascending"] .arrow::after{content:"↑"}
+.products th[aria-sort="descending"] .arrow::after{content:"↓"}
+.product{display:flex;align-items:center;gap:12px;min-width:0}
+.thumb{flex:none;width:48px;height:48px;border-radius:6px;background:var(--soft);border:1px solid var(--line);object-fit:cover;display:block}
+.open{all:unset;cursor:pointer;border-radius:6px;display:block}
+.open:focus-visible,#gallery button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#gallery{width:min(880px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);overflow:auto}
+#gallery[open]{display:flex;flex-direction:column}
+#gallery::backdrop{background:rgba(23,26,33,.55)}
+.g-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.g-head p{color:var(--muted);font-size:13px;margin-top:3px}
+.g-close{all:unset;cursor:pointer;flex:none;width:32px;height:32px;border-radius:6px;text-align:center;color:var(--muted);font-size:16px}
+.g-close:hover{background:var(--soft);color:var(--ink)}
+.g-stage{position:relative;flex:none;height:min(62vh,640px);display:flex;align-items:center;justify-content:center;background:var(--soft)}
+.g-stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.g-stage img.small{width:min(60%,360px);opacity:.5}
+.g-step{all:unset;cursor:pointer;position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:38px;text-align:center}
+.g-step:hover{border-color:var(--ink)}
+.g-step.previous{left:12px} .g-step.next{right:12px}
+.g-step[hidden],.g-stage img[hidden]{display:none}
+.g-strip{display:flex;gap:8px;padding:12px 20px;overflow-x:auto}
+.g-strip:empty{display:none}
+.g-strip button{all:unset;cursor:pointer;flex:none;width:56px;height:56px;border-radius:6px;border:2px solid transparent;overflow:hidden;background:var(--soft)}
+.g-strip button[aria-current="true"]{border-color:var(--accent)}
+.g-strip img{width:100%;height:100%;object-fit:cover;display:block}
+.g-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.filters input,.filters select{font:400 14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 9px;max-width:100%}
+.filters input{width:240px}
+.tech th:nth-child(1){width:32%} .tech th:nth-child(2){width:11%} .tech th:nth-child(3){width:13%}
+td.name{font-weight:600}
+td.name a{color:var(--ink)}
+td.name a{text-decoration:none}
+td.name a:hover{text-decoration:underline}
+td.name small{display:block;font-weight:400;color:var(--muted);font-size:13px;line-height:1.4;margin-top:3px}
+td.d,.mono{font:400 13px var(--mono);font-variant-numeric:tabular-nums}
+td.ev{color:var(--muted);font-size:13px}
+td.ev details{margin-top:4px}
+td.ev summary,dd summary{cursor:pointer;color:var(--ink);font-weight:500}
+dd details .chips{margin-top:8px}
+td.ev ul{margin:4px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px}
+.pill{display:inline-block;font:500 12px var(--body);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill{background:var(--soft);color:var(--muted)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;font:500 12.5px/1.3 var(--body);padding:4px 9px;border-radius:6px;background:var(--soft);color:var(--ink);overflow-wrap:anywhere}
+dd .chip,.card>.chips .chip{font-family:var(--mono);font-weight:400}
+dl{display:grid;grid-template-columns:200px 1fr;gap:10px 16px;margin:0}
+dt{color:var(--muted)}
+dd{margin:0;overflow-wrap:anywhere}
+ul.plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+@media (max-width:720px){
+  .wrap{padding:0 16px 56px}
+  .title{flex-direction:column;align-items:stretch}
+  .title .shot{width:100%}
+  .versus{grid-template-columns:1fr}
+  .action{margin-left:0}
+  dl{grid-template-columns:1fr;gap:2px 0} dd{margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="#all-sites">Site profiles</a><span id="count"></span></div>
+
+  <p class="hint" id="status" role="status">Loading the library…</p>
+
+  <div id="library" hidden>
+    <div class="hero">
+      <span class="tag" id="tag">Technology profiles</span>
+      <h1>See what any site is <em>built on</em></h1>
+      <p class="lede">Each profile comes from visiting the site in a browser and reading its DNS, certificate and robots.txt, with the evidence shown for every technology found.</p>
+      <ul class="legend" id="legend" aria-label="What the colors mean"></ul>
+    </div>
+    <div class="filters">
+      <label for="find">Find<input id="find" type="search" placeholder="A site or a technology, such as Shopify" autocomplete="off"></label>
+      <label for="order">Sort by<select id="order"><option value="name">Name</option><option value="newest">Newest profile</option><option value="most">Most technologies</option></select></label>
+      <a class="action" href="#compare">Compare two sites</a>
+    </div>
+    <div class="card" id="common" hidden></div>
+    <p class="hint" id="shown" role="status"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="compare" hidden>
+    <div class="bar"><a href="#all-sites">← All sites</a></div>
+    <h1>Compare two sites</h1>
+    <div class="filters">
+      <label for="compare-first">First site<select id="compare-first"></select></label>
+      <label for="compare-second">Second site<select id="compare-second"></select></label>
+    </div>
+    <div id="compare-result"></div>
+  </div>
+
+  <div id="profile" hidden>
+    <div class="bar">
+      <a href="#all-sites">← All sites</a>
+      <label for="site-picker">Site</label>
+      <select id="site-picker"></select>
+    </div>
+    <div class="title">
+      <div class="words">
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="heading"></h1>
+        <p class="lede" id="built"></p>
+        <p><a id="visit" href="#all-sites">Visit site ↗</a></p>
+      </div>
+      <div class="shot" id="shot"></div>
+    </div>
+    <div class="facts" id="facts"></div>
+    <div id="notes"></div>
+    <nav id="tabs" role="tablist" aria-label="Sections of the profile"></nav>
+    <div id="panels"></div>
+  </div>
+
+  <footer>Profiles are made by the site-tech-profile skill from direct visits to each site.</footer>
+</div>
+
+<dialog id="gallery" aria-labelledby="gallery-title">
+  <div class="g-head">
+    <div><h3 id="gallery-title"></h3><p id="gallery-about"></p></div>
+    <button type="button" class="g-close" id="gallery-close" aria-label="Close the pictures">✕</button>
+  </div>
+  <div class="g-stage">
+    <img id="gallery-picture" alt="">
+    <button type="button" class="g-step previous" data-gallery-step="-1" aria-label="Previous picture">‹</button>
+    <button type="button" class="g-step next" data-gallery-step="1" aria-label="Next picture">›</button>
+  </div>
+  <div class="g-strip" id="gallery-strip"></div>
+  <div class="g-foot"><span id="gallery-place" role="status"></span><a id="gallery-visit" href="#all-sites">View on the store ↗</a></div>
+</dialog>
+
+<script>
+const LIBRARY_FILE = "library.json"; // names every profiled site and the files that hold its profile and picture
+let L; // the library: { sites: [{ domain, slug, file, image, thumbnails, galleries, generated_at, technologies, categories, stack, store, pages_read, built_on }] }
+let home = { text: "", order: "name", technology: "" }; // how the opening view is searched, sorted and narrowed to one technology
+const COMPARE = "compare"; // the address of the view that compares two sites: #compare/<slug>/<slug>
+const COMMON_SHOWN = 14; // the most technologies named as shared by several sites
+let P; // the profile of the site being shown
+let activeTab = "technologies";
+let thumbnails = {}; // the product pictures of the site being shown: name -> data URL
+const pictures = new Map(); // slug -> thumbnails, so a site's pictures are fetched once
+let galleryFiles = []; // the files holding the larger product pictures of the site being shown; a product's gallery number is a place here
+const galleries = new Map(); // gallery file -> its pictures, name -> data URL, so a file is fetched once
+let viewing = null; // the product whose pictures are open: { product, file, place, failed }
+let catalog; // how the product table is sorted and filtered: { sort, descending, text, type, vendor, status }
+const loaded = new Map(); // slug -> profile, so a site is fetched once
+// What kind of technology a category is. Each kind has one hue, used wherever a technology or a site's mix is shown.
+const KINDS = [ // key, name, what it covers, the categories that belong to it
+  ["commerce", "Commerce", "selling and paying", /commerce|payment|cart|shipping|review|loyalty|buy now|fulfil|subscription|affiliate|referral/i],
+  ["audience", "Audience", "measuring and marketing", /analytic|advertis|marketing|tag manager|retarget|personali|a\/b|customer data|seo|email|crm|survey|chat|\brum\b|social|segment/i],
+  ["trust", "Trust", "security and consent", /security|ssl|tls|certificate|authenticat|privacy|cookie|compliance|captcha/i],
+  ["delivery", "Delivery", "hosting and network", /cdn|hosting|paas|iaas|server|proxy|dns|cach|performance|load balanc|network|database|containers?/i],
+  ["build", "Build", "frameworks and code", /framework|librar|language|static site|cms|page builder|development|graphic|font|editor|video|map|widget|document/i],
+];
+const kindOf = (category) => (KINDS.find(([, , , covers]) => covers.test(category)) || ["other"])[0];
+const KIND_ORDER = [...KINDS.map(([key]) => key), "other"];
+const dot = (category) => `<span class="dot" data-kind="${kindOf(category)}"></span>`;
+
+/** A bar of a mix of technologies, given the category of each: one segment per kind, sized by its technologies. */
+function mixBar(categories) {
+  const counts = new Map();
+  for (const category of categories) counts.set(kindOf(category), (counts.get(kindOf(category)) || 0) + 1);
+  const order = KIND_ORDER.filter((key) => counts.has(key));
+  const names = Object.fromEntries(KINDS.map(([key, name]) => [key, name]));
+  const words = order.map((key) => `${counts.get(key)} ${names[key] || "Other"}`).join(", ");
+  return order.length ? `<div class="mix" role="img" aria-label="${esc(words)}" title="${esc(words)}">${order.map((key) => `<i data-kind="${key}" style="flex:${counts.get(key)}"></i>`).join("")}</div>` : "";
+}
+
+const isPicture = (value) => typeof value === "string" && value.startsWith("data:image/");
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+const table = (heads, rows) => `<div class="tw"><table><thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const dl = (pairs) => `<dl>${pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>`;
+const chips = (items) => (items.length ? `<div class="chips">${items.map((i) => `<span class="chip">${esc(i)}</span>`).join("")}</div>` : "none");
+const empty = (text) => `<div class="empty">${esc(text)}</div>`;
+const path = (u) => { try { const x = new URL(u); return x.pathname + x.search; } catch (e) { return u; } };
+
+function evidenceCell(t) {
+  if (!t.evidence.length) return `implied by ${esc(t.implied_by.join(", "))}`;
+  const line = (e) => esc(e.detail) + (e.page ? ` <span class="mono">${esc(path(e.page))}</span>` : "");
+  const rest = t.evidence.slice(1);
+  return line(t.evidence[0]) + (rest.length ? `<details><summary>${rest.length} more</summary><ul>${rest.map((e) => `<li>${line(e)}</li>`).join("")}</ul></details>` : "");
+}
+
+function technologies() {
+  if (!P.technologies.length) return `<h2>Technologies</h2>` + empty("No technology was detected.");
+  const groups = new Map();
+  for (const t of P.technologies) { const c = t.categories[0]; if (!groups.has(c)) groups.set(c, []); groups.get(c).push(t); }
+  const cards = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([category, list]) => `
+    <div class="card tech"><h3>${dot(category)}${esc(category)}<span class="n">${list.length}</span></h3>${table(["Technology", "Version", "Confidence", "Evidence"], list.map((t) => {
+      const site = safeUrl(t.website);
+      const name = site ? `<a href="${esc(site)}">${esc(t.name)}</a>` : esc(t.name);
+      const confidence = t.confidence >= 100 ? `<span class="pill ok">100%</span>` : `<span class="pill warn">${t.confidence}%</span>`;
+      return `<tr><td class="name">${name}${t.description ? `<small>${esc(t.description)}</small>` : ""}</td><td class="d">${esc(t.version)}</td><td>${confidence}</td><td class="ev">${evidenceCell(t)}</td></tr>`;
+    }))}</div>`);
+  return `<h2>Technologies</h2><p>Grouped by category; the dot's color says what kind of technology it is. Confidence below 100% means the evidence found is a weaker sign on its own.</p>${mixBar(P.technologies.map((t) => t.categories[0]))}${legend()}${cards.join("")}`;
+}
+
+function legend() {
+  return `<ul class="legend">${KINDS.map(([key, name, covers]) => `<li><span class="dot" data-kind="${key}"></span><b>${name}</b>${covers}</li>`).join("")}<li><span class="dot" data-kind="other"></span><b>Other</b></li></ul>`;
+}
+
+function commerce() {
+  const C = P.commerce;
+  if (!C) return `<h2>Commerce</h2>` + empty("No commerce platform was detected on this site.");
+  const S = C.summary, store = C.store, currency = store.currency || "";
+  const money = (value) => (value === null || value === undefined ? "unknown" : value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  const range = (low, high) => (low === null ? "unknown" : low === high ? money(low) : `${money(low)} to ${money(high)}`);
+  const groups = (list) => (list.length ? `<div class="chips">${list.map((g) => `<span class="chip">${esc(g.name)} <span class="mono">${esc(g.products)}</span></span>`).join("")}</div>` : "none stated");
+  const source = safeUrl(C.source);
+  const notes = C.notes.map((n) => `<p class="note">${esc(n)}</p>`).join("");
+  const head = `<h2>Commerce</h2><p>${dot("Ecommerce")}The store runs on ${esc(C.platform)}.${source ? ` Read from ${esc(C.method)}, at <span class="mono">${esc(new URL(source).host)}</span>.` : ""} Published products only: no stock counts, costs or sales.</p>${notes}`;
+  if (!S.products && !store.name) return head;
+  const facts = S.products === undefined ? "" : `<div class="facts">${[
+    S.listed > S.products ? [`${S.products} of ${S.listed.toLocaleString("en-US")}`, "listed products read"] : [S.products, "products"],
+    [S.variants, "variants"],
+    [C.collections.length, "collections"],
+    [range(S.price_min, S.price_max), currency ? `price range, ${currency}` : "price range"],
+    [S.availability_known ? `${S.available} of ${S.availability_known}` : "not stated", "can be bought now"],
+  ].map(([value, label]) => `<div class="fact"><b>${esc(value)}</b><span>${esc(label)}</span></div>`).join("")}</div>`;
+  const place = [store.city, store.province, store.country].filter(Boolean).join(", ");
+  const about = store.name === undefined ? "" : `<div class="card"><h3>Store</h3>${dl([
+    ["Name", esc(store.name || "not stated")],
+    ["Description", esc(store.description || "not stated")],
+    ["Based in", esc(place || "not stated")],
+    ["Currency", esc(currency || "not stated")],
+    ["Platform domain", store.shopify_domain ? `<span class="mono">${esc(store.shopify_domain)}</span>` : "not stated"],
+    ["Ships to", store.ships_to_countries === null ? "not stated" : `${esc(store.ships_to_countries)} countries`],
+    ["Newest product published", esc((S.newest || "").slice(0, 10) || "not stated")],
+  ])}</div>`;
+  const collections = `<div class="chips">${C.collections.map((c) => `<span class="chip">${esc(c.title)}${c.products === null ? "" : ` <span class="mono">${esc(c.products)}</span>`}</span>`).join("")}</div>`;
+  const mix = S.products === undefined ? "" : `<div class="card"><h3>Catalog mix</h3>${dl([
+    ["Product types", groups(S.types)],
+    ["Vendors", groups(S.vendors)],
+    ["Collections", !C.collections.length ? "none read" : C.collections.length > COLLECTIONS_SHOWN ? `<details><summary>${C.collections.length} collections</summary>${collections}</details>` : collections],
+  ])}</div>`;
+  return head + facts + catalogCard(currency) + about + mix;
+}
+
+// -- the product table: sorted and filtered in the page ----------------------------------------
+
+const CATALOG_COLUMNS = [ // key, heading, the value a product is sorted by (null sorts last)
+  ["title", "Product", (p) => p.title.toLowerCase() || null],
+  ["type", "Type", (p) => p.type.toLowerCase() || null],
+  ["price", "Price", (p) => p.price_min],
+  ["variants", "Variants", (p) => p.variants],
+  ["status", "Status", (p) => (p.available === null ? null : p.available ? 1 : 0)],
+];
+const COLLECTIONS_SHOWN = 16; // a longer list of collections starts folded
+const CATALOG_STATUS = { available: true, "sold-out": false };
+
+function resetCatalog() {
+  catalog = { sort: "", descending: false, text: "", type: "", vendor: "", status: "" };
+}
+
+/** A product's picture: the small copy published with the library, since a page here cannot load one from another host. */
+function thumb(p) {
+  const picture = thumbnails[p.thumbnail];
+  return isPicture(picture) ? `<img class="thumb" src="${esc(picture)}" alt="" width="48" height="48">` : `<span class="thumb"></span>`;
+}
+
+function productPrice(p) {
+  const money = (value) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return p.price_min === null ? "unknown" : p.price_min === p.price_max ? money(p.price_min) : `${money(p.price_min)} to ${money(p.price_max)}`;
+}
+
+/** Fetch a site's product pictures once, then draw them into the table if it is still that site's. */
+function loadThumbnails(entry) {
+  thumbnails = pictures.get(entry.slug) || {};
+  if (!entry.thumbnails || pictures.has(entry.slug)) return;
+  load(entry.thumbnails)
+    .then((found) => {
+      pictures.set(entry.slug, found);
+      if (P.domain !== entry.domain) return;
+      thumbnails = found;
+      if ($("catalog-rows")) updateCatalog();
+    })
+    .catch(() => {}); // the table stays as it is, without pictures
+}
+
+function catalogProducts() {
+  const words = catalog.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const found = P.commerce.products.filter((p) => {
+    if (catalog.type && p.type !== catalog.type) return false;
+    if (catalog.vendor && p.vendor !== catalog.vendor) return false;
+    if (catalog.status && p.available !== CATALOG_STATUS[catalog.status]) return false;
+    const text = [p.title, p.vendor, p.type, ...p.tags].join(" ").toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+  const column = CATALOG_COLUMNS.find(([key]) => key === catalog.sort);
+  if (!column) return found; // the store's own order
+  const value = column[2], turn = catalog.descending ? -1 : 1;
+  return found.sort((a, b) => {
+    const x = value(a), y = value(b);
+    if (x === null || y === null) return (x === null) - (y === null);
+    return turn * (typeof x === "string" ? x.localeCompare(y) : x - y);
+  });
+}
+
+function catalogRows(products) {
+  if (!products.length) return `<tr><td colspan="${CATALOG_COLUMNS.length}">No product matches these filters.</td></tr>`;
+  const numbers = new Map(P.commerce.products.map((p, number) => [p, number]));
+  return products.map((p) => {
+    const link = safeUrl(p.url), price = productPrice(p);
+    // The picture opens the product's gallery, when it has saved pictures; the name links to the store.
+    const picture = p.pictures.length ? `<button type="button" class="open" data-gallery="${numbers.get(p)}" aria-label="Pictures of ${esc(p.title)}">${thumb(p)}</button>` : thumb(p);
+    const title = link ? `<a href="${esc(link)}">${esc(p.title)}</a>` : esc(p.title);
+    const stock = p.available === null ? "" : p.available ? `<span class="pill ok">available</span>` : `<span class="pill bad">sold out</span>`;
+    return `<tr><td class="name"><div class="product">${picture}<div>${title}${p.vendor ? `<small>${esc(p.vendor)}</small>` : ""}</div></div></td><td>${esc(p.type)}</td><td class="d">${esc(price)}</td><td class="d">${esc(p.variants)}</td><td>${stock}</td></tr>`;
+  }).join("");
+}
+
+function catalogCard(currency) {
+  const products = P.commerce.products;
+  if (!products.length) return "";
+  const options = (values) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b)).map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  const types = options(products.map((p) => p.type)), vendors = options(products.map((p) => p.vendor));
+  const pick = (id, key, label, all, list) => `<label for="${id}">${label}<select id="${id}" data-catalog-filter="${key}"><option value="">${all}</option>${list}</select></label>`;
+  const heads = CATALOG_COLUMNS.map(([key, label]) => `<th data-column="${key}" aria-sort="none"><button type="button" data-catalog-sort="${key}">${esc(key === "price" && currency ? `Price, ${currency}` : label)}<span class="arrow" aria-hidden="true"></span></button></th>`).join("");
+  return `<div class="card products"><h3>Products<span class="n" id="catalog-count">${products.length}</span></h3>
+    <div class="filters">
+      <label for="catalog-search">Search<input id="catalog-search" type="search" data-catalog-filter="text" placeholder="Name, vendor or tag" autocomplete="off"></label>
+      ${types ? pick("catalog-type", "type", "Type", "All types", types) : ""}
+      ${(vendors.match(/<option/g) || []).length > 1 ? pick("catalog-vendor", "vendor", "Vendor", "All vendors", vendors) : ""}
+      ${products.some((p) => p.available !== null) ? pick("catalog-status", "status", "Status", "Any status", `<option value="available">Available</option><option value="sold-out">Sold out</option>`) : ""}
+    </div>
+    <div class="tw"><table><thead><tr>${heads}</tr></thead><tbody id="catalog-rows">${catalogRows(catalogProducts())}</tbody></table></div></div>`;
+}
+
+/** Redraw the rows only, so a filter being typed in keeps its focus. */
+function updateCatalog() {
+  const products = catalogProducts(), all = P.commerce.products.length;
+  $("catalog-rows").innerHTML = catalogRows(products);
+  $("catalog-count").textContent = products.length === all ? all : `${products.length} of ${all}`;
+  for (const head of document.querySelectorAll("#panels th[data-column]")) {
+    head.setAttribute("aria-sort", head.dataset.column !== catalog.sort ? "none" : catalog.descending ? "descending" : "ascending");
+  }
+}
+
+function wireCatalog() {
+  $("panels").addEventListener("input", (event) => {
+    const key = event.target.dataset.catalogFilter;
+    if (!key) return;
+    catalog[key] = event.target.value;
+    updateCatalog();
+  });
+  $("panels").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-catalog-sort]");
+    if (!button) return;
+    const key = button.dataset.catalogSort;
+    // First click sorts up, the second down, the third goes back to the store's own order.
+    if (catalog.sort !== key) catalog = { ...catalog, sort: key, descending: false };
+    else if (!catalog.descending) catalog.descending = true;
+    else catalog = { ...catalog, sort: "", descending: false };
+    updateCatalog();
+  });
+}
+
+/** Open a product's pictures. Its gallery file is fetched on first use; until then the small picture stands in. */
+function openGallery(product) {
+  const file = galleryFiles[product.gallery];
+  if (!file) return;
+  viewing = { product, file, place: 0, failed: false };
+  drawGallery();
+  $("gallery").showModal();
+  if (galleries.has(file)) return;
+  load(file)
+    .then((found) => galleries.set(file, found))
+    .catch(() => { if (viewing && viewing.file === file) viewing.failed = true; })
+    .then(() => { if (viewing && viewing.file === file) drawGallery(); });
+}
+
+function drawGallery() {
+  const { product, file, place, failed } = viewing;
+  const found = galleries.get(file), names = product.pictures;
+  const large = found && found[names[place]], small = place === 0 ? thumbnails[product.thumbnail] : "";
+  const picture = $("gallery-picture"), shown = isPicture(large) ? large : isPicture(small) ? small : "";
+  picture.hidden = !shown;
+  if (shown) picture.src = shown;
+  picture.className = shown && shown !== large ? "small" : "";
+  picture.alt = `${product.title}, picture ${place + 1} of ${names.length}`;
+  $("gallery-title").textContent = product.title;
+  const currency = P.commerce.store.currency || "";
+  $("gallery-about").textContent = [product.vendor, product.type, `${productPrice(product)} ${currency}`.trim()].filter(Boolean).join(" · ");
+  $("gallery-place").textContent = failed ? "The pictures could not be loaded." : !found ? "Loading the pictures…" : `${place + 1} of ${names.length}`;
+  for (const step of document.querySelectorAll("[data-gallery-step]")) step.hidden = names.length < 2;
+  $("gallery-strip").innerHTML = found && names.length > 1
+    ? names.map((name, at) => (isPicture(found[name]) ? `<button type="button" data-gallery-place="${at}" aria-label="Picture ${at + 1}" aria-current="${at === place}"><img src="${esc(found[name])}" alt=""></button>` : "")).join("")
+    : "";
+  const link = safeUrl(product.url), visit = $("gallery-visit");
+  visit.hidden = !link;
+  if (link) visit.href = link;
+}
+
+function wireGallery() {
+  const gallery = $("gallery");
+  const step = (by) => {
+    const count = viewing.product.pictures.length;
+    viewing.place = (viewing.place + by + count) % count;
+    drawGallery();
+  };
+  $("panels").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-gallery]");
+    if (button) openGallery(P.commerce.products[Number(button.dataset.gallery)]);
+  });
+  gallery.addEventListener("click", (event) => {
+    const stepper = event.target.closest("[data-gallery-step]"), chosen = event.target.closest("[data-gallery-place]");
+    if (stepper) step(Number(stepper.dataset.galleryStep));
+    else if (chosen) { viewing.place = Number(chosen.dataset.galleryPlace); drawGallery(); }
+    else if (event.target === gallery || event.target.closest("#gallery-close")) gallery.close(); // the close button, or the dimmed page around the pictures
+  });
+  gallery.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") step(-1);
+    else if (event.key === "ArrowRight") step(1);
+  });
+  gallery.addEventListener("close", () => { viewing = null; });
+  window.addEventListener("hashchange", () => { if (gallery.open) gallery.close(); });
+}
+
+function contact() {
+  const C = P.contacts;
+  const where = (found) => `<span class="where">found on <span class="mono">${esc(path(found.found_on))}</span></span>`;
+  const list = (items) => `<ul class="plain">${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+  if (!C.emails.length && !C.phones.length && !C.addresses.length && !C.social.length) return `<h2>Contact</h2>` + empty("The pages read publish no contact details.");
+  const mail = (e) => (/^[^\s@<>"']+@[^\s@<>"']+$/.test(e.address) ? `<a href="mailto:${esc(e.address)}">${esc(e.address)}</a>` : esc(e.address)) + where(e);
+  const call = (p) => `<a href="tel:${esc(p.number.replace(/[^\d+]/g, ""))}">${esc(p.number)}</a>${p.label ? ` <span class="pill">${esc(p.label)}</span>` : ""}` + where(p);
+  const reach = [
+    C.name ? ["Organization", esc(C.name)] : null,
+    C.emails.length ? ["Email", list(C.emails.map(mail))] : null,
+    C.phones.length ? ["Phone", list(C.phones.map(call))] : null,
+    C.addresses.length ? ["Address", list(C.addresses.map((a) => esc(a.address) + where(a)))] : null,
+  ].filter(Boolean);
+  const accounts = C.social.filter((a) => safeUrl(a.url)).map((a) => [a.network, `<a href="${esc(a.url)}">${esc(new URL(a.url).host.replace(/^www\./, "") + new URL(a.url).pathname)}</a>`]);
+  return `<h2>Contact</h2><p>How the site says the business can be reached. Only what the site itself publishes on the pages read is shown.</p>
+    ${reach.length ? `<div class="card"><h3>Reach the business</h3>${dl(reach)}</div>` : ""}
+    ${accounts.length ? `<div class="card"><h3>Social accounts<span class="n">${accounts.length}</span></h3>${dl(accounts)}</div>` : ""}`;
+}
+
+function trackers() {
+  if (!P.identifiers.length) return `<h2>Trackers and account IDs</h2>` + empty("No tracker or account ID was found in the pages read.");
+  return `<h2>Trackers and account IDs</h2><p>IDs seen in request addresses and page source. The same ID on another site means the same account runs both.</p>
+    <div class="card">${table(["Kind", "ID", "First seen on"], P.identifiers.map((i) => `<tr><td>${esc(i.name)}</td><td class="d">${esc(i.value)}</td><td class="d">${esc(path(i.page))}</td></tr>`))}</div>`;
+}
+
+function emailDns() {
+  const m = P.mail;
+  const dmarc = m.dmarc.length ? `policy <b>${esc(m.dmarc_policy || "not stated")}</b><br><span class="mono">${esc(m.dmarc[0])}</span>` : "no record";
+  const verified = P.verifications.length
+    ? `<div class="card"><h3>Domain ownership verified with<span class="n">${P.verifications.length}</span></h3>${table(["Service", "TXT record key"], P.verifications.map((v) => `<tr><td>${v.service ? esc(v.service) : '<span class="pill warn">not recognised</span>'}</td><td class="d">${esc(v.key)}</td></tr>`))}</div>`
+    : "";
+  const records = Object.entries(P.dns).filter(([kind]) => kind !== "TXT");
+  return `<h2>Email and DNS</h2>
+    <div class="card"><h3>Mail</h3>${dl([
+      ["Mail servers (MX)", chips(m.mx)],
+      ["SPF record", m.spf.length ? m.spf.map((r) => `<span class="mono">${esc(r)}</span>`).join("<br>") : "no record"],
+      ["SPF allows mail from", chips(m.spf_includes)],
+      ["DMARC", dmarc],
+    ])}</div>
+    ${verified}
+    <div class="card"><h3>DNS records</h3>${records.length ? dl(records.map(([kind, values]) => [kind, chips(values)])) : "none read"}</div>`;
+}
+
+function hosting() {
+  const addresses = P.addresses.length
+    ? table(["Address", "Network", "Country"], P.addresses.map((a) => `<tr><td class="d">${esc(a.ip)}</td><td>${a.asn ? `AS${esc(a.asn)} ${esc(a.network)}` : "unknown"}</td><td class="d">${esc(a.country)}</td></tr>`))
+    : "none";
+  const step = (s) => `<span class="mono">${esc(s.url)}</span> <span class="pill ${s.status && s.status < 400 ? "ok" : "bad"}">${s.status ?? esc(s.error || "failed")}</span>`;
+  return `<h2>Hosting</h2>
+    <div class="card"><h3>Addresses and the networks behind them</h3>${addresses}</div>
+    <div class="card"><h3>Certificate</h3>${dl([["Issued by", esc(P.certificate.issuer || "not read")], ["Issued to", esc(P.certificate.subject || "not read")]])}</div>
+    <div class="card"><h3>Where each address form ends up</h3><ul class="plain">${P.redirects.map((r) => `<li>${r.chain.map(step).join(" → ")}</li>`).join("")}</ul></div>`;
+}
+
+function security() {
+  const headers = P.security_headers.length
+    ? table(["Header", "What it does", "State"], P.security_headers.map((h) => `<tr><td class="d">${esc(h.header)}</td><td>${esc(h.purpose)}</td><td>${h.present ? '<span class="pill ok">set</span>' : `<span class="pill bad">not set</span>${h.value ? " " + esc(h.value) : ""}`}</td></tr>`))
+    : "No page was read, so headers are unknown.";
+  const r = P.robots;
+  const robots = !r.present ? "No robots.txt was found." : dl([["Crawlers shut out of the whole site", chips(r.blocked_agents)], ["Sitemaps named", r.sitemaps.length ? r.sitemaps.map((s) => `<span class="mono">${esc(s)}</span>`).join("<br>") : "none"]]);
+  return `<h2>Security</h2><div class="card"><h3>Security headers on the home page</h3>${headers}</div><div class="card"><h3>robots.txt</h3>${robots}</div>`;
+}
+
+function subdomains() {
+  return `<h2>Subdomains</h2><p>Names under the domain that appear in public certificate logs. A name here once had a certificate; it may no longer be in use.</p>` +
+    (P.subdomains.length ? `<div class="card">${chips(P.subdomains)}</div>` : empty("None listed, or the certificate log could not be read."));
+}
+
+function hosts() {
+  const list = P.contacted_hosts;
+  return `<h2>Hosts contacted</h2><p>Every other host the pages loaded something from. A vendor with no fingerprint still shows up here by its address.</p>` +
+    (list.length ? `<div class="card">${table(["Host", "Requests"], list.map((h) => `<tr><td class="d">${esc(h.host)}</td><td class="d">${esc(h.requests)}</td></tr>`))}</div>` : empty("The pages contacted no other host."));
+}
+
+function coverage() {
+  const f = P.fingerprints;
+  return `<h2>Coverage</h2>
+    <div class="card"><h3>Pages visited</h3>${table(["Page", "Result"], P.pages.map((p) => `<tr><td class="d">${esc(p.url)}</td><td>${p.blocked ? `<span class="pill bad">not read</span> ${esc(p.blocked)}` : `<span class="pill ok">read</span> HTTP ${esc(p.status)}`}</td></tr>`))}</div>
+    <div class="card"><h3>Limits of this method</h3><ul class="plain">
+      <li>Only what the site serves today is seen. There is no history of what it ran before.</li>
+      <li>Tags that load only after a visitor accepts cookies, logs in or checks out are not seen.</li>
+      <li>Server-side tools that leave no trace in pages, headers or DNS cannot be detected.</li></ul></div>
+    <div class="card"><h3>Fingerprints</h3><p>${esc(f.technologies)} technologies from <span class="mono">${esc(f.repository)}</span> at commit <span class="mono">${esc(f.commit.slice(0, 12))}</span>, plus this tool's own rules for email, DNS and tracker IDs.</p></div>`;
+}
+
+// One line icon per section, drawn in the text color so it follows its tab and heading.
+const ICONS = {
+  technologies: `<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>`,
+  commerce: `<path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>`,
+  trackers: `<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>`,
+  "email-dns": `<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/>`,
+  hosting: `<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/>`,
+  security: `<path d="m12 3 7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/>`,
+  subdomains: `<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/>`,
+  hosts: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>`,
+  contact: `<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M5.5 16c.7-1.6 2-2.4 3.5-2.4s2.8.8 3.5 2.4M15 10h3.5M15 13.5h3.5"/>`,
+  coverage: `<path d="M9 4h6v3H9z"/><path d="M9 5.5H6v15h12v-15h-3"/><path d="m9 14 2 2 4-4"/>`,
+};
+const icon = (id) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[id] || ""}</svg>`;
+
+const TABS = [
+  ["technologies", "Technologies", () => P.summary.technologies, technologies],
+  ["commerce", "Commerce", () => (P.commerce ? P.commerce.products.length : null), commerce],
+  ["contact", "Contact", () => P.contacts.emails.length + P.contacts.phones.length + P.contacts.addresses.length + P.contacts.social.length, contact],
+  ["trackers", "Trackers and IDs", () => P.identifiers.length, trackers],
+  ["email-dns", "Email and DNS", () => null, emailDns],
+  ["hosting", "Hosting", () => null, hosting],
+  ["security", "Security", () => null, security],
+  ["subdomains", "Subdomains", () => P.subdomains.length, subdomains],
+  ["hosts", "Hosts contacted", () => P.contacted_hosts.length, hosts],
+  ["coverage", "Coverage", () => null, coverage],
+];
+const $ = (id) => document.getElementById(id);
+const picture = (site) => (site.image ? `<img src="${esc(site.image)}" alt="Home page of ${esc(site.domain)}" loading="lazy">` : `<span>${esc(site.domain)}</span>`);
+
+function showTab(id) {
+  activeTab = TABS.some((tab) => tab[0] === id) ? id : "technologies";
+  for (const [tab] of TABS) {
+    $("p-" + tab).classList.toggle("on", tab === activeTab);
+    $("tab-" + tab).setAttribute("aria-selected", tab === activeTab ? "true" : "false");
+  }
+}
+
+function showProfile(entry) {
+  const S = P.summary;
+  const networks = [...new Set(P.addresses.map((a) => a.network).filter(Boolean))];
+  $("eyebrow").textContent = `Collected ${P.generated_at}`;
+  $("heading").textContent = P.domain;
+  $("built").textContent = entry.built_on.length ? `Built on ${entry.built_on.join(", ")}.` : "";
+  $("visit").href = `https://${P.domain}/`;
+  $("shot").innerHTML = picture(entry);
+  $("shot").hidden = !entry.image;
+  $("site-picker").value = entry.slug;
+  $("facts").innerHTML = [
+    [S.technologies, "technologies detected"],
+    [S.categories, "categories"],
+    [P.identifiers.length, "tracker and account IDs"],
+    [S.pages_read + (S.pages_blocked ? ` of ${S.pages_read + S.pages_blocked}` : ""), "pages read"],
+    [networks.length ? networks[0].split(",")[0] : "unknown", "network behind the site"],
+  ].map(([value, label]) => `<div class="fact"><b>${esc(value)}</b><span>${esc(label)}</span></div>`).join("");
+  $("notes").innerHTML = P.notes.map((n) => `<p class="note">${esc(n)}</p>`).join("");
+  const nav = $("tabs"), panels = $("panels");
+  loadThumbnails(entry);
+  galleryFiles = entry.galleries;
+  resetCatalog();
+  nav.innerHTML = "";
+  panels.innerHTML = "";
+  for (const [id, label, count, render] of TABS) {
+    const button = document.createElement("button");
+    button.type = "button"; button.id = "tab-" + id; button.setAttribute("role", "tab"); button.setAttribute("aria-controls", "p-" + id);
+    button.innerHTML = icon(id) + esc(label) + (count() === null ? "" : `<span class="n">${count()}</span>`);
+    button.addEventListener("click", () => showTab(id));
+    nav.appendChild(button);
+    const section = document.createElement("section");
+    section.id = "p-" + id; section.setAttribute("role", "tabpanel"); section.setAttribute("aria-labelledby", "tab-" + id);
+    section.innerHTML = render();
+    section.querySelector("h2").insertAdjacentHTML("afterbegin", icon(id));
+    panels.appendChild(section);
+  }
+  showTab(activeTab);
+  $("status").hidden = true;
+  $("library").hidden = true;
+  $("compare").hidden = true;
+  $("profile").hidden = false;
+}
+
+/** The sites of the opening view: those matching the search and the chosen technology, in the chosen order. */
+function homeSites() {
+  const words = home.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const found = L.sites.filter((site) => {
+    if (home.technology && !site.stack.some((t) => t.name === home.technology)) return false;
+    const text = [site.domain, ...site.stack.map((t) => `${t.name} ${t.category}`)].join(" ").toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+  const orders = {
+    name: (a, b) => a.domain.replace(/^www\./, "").localeCompare(b.domain.replace(/^www\./, "")),
+    newest: (a, b) => b.generated_at.localeCompare(a.generated_at),
+    most: (a, b) => b.technologies - a.technologies,
+  };
+  return found.sort(orders[home.order] || orders.name);
+}
+
+/** The technologies more than one site uses, the most widely used first; each narrows the cards to the sites that use it. */
+function renderCommon() {
+  const used = new Map();
+  for (const site of L.sites) for (const t of site.stack) used.set(t.name, { ...t, sites: (used.get(t.name)?.sites || 0) + 1 });
+  const shared = [...used.values()].filter((t) => t.sites > 1 || t.name === home.technology).sort((a, b) => b.sites - a.sites || a.name.localeCompare(b.name)).slice(0, COMMON_SHOWN);
+  $("common").hidden = !shared.length;
+  $("common").innerHTML = `<h3>Used by the most sites</h3><div class="chips">${shared.map((t) => `<button type="button" class="chip" data-technology="${esc(t.name)}" aria-pressed="${t.name === home.technology}">${dot(t.category)}${esc(t.name)} <span class="mono">${t.sites} of ${L.sites.length}</span></button>`).join("")}</div>`;
+}
+
+function storeLine(store) {
+  const money = (value) => value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const count = store.listed > store.products ? `${store.listed.toLocaleString("en-US")} products listed` : `${store.products.toLocaleString("en-US")} products`;
+  const price = store.price_min === null ? "" : `, ${money(store.price_min)} to ${money(store.price_max)} ${store.currency}`.trimEnd();
+  return count + price;
+}
+
+function renderGrid() {
+  const profiled = `${L.sites.length} ${L.sites.length === 1 ? "site" : "sites"} profiled`;
+  $("count").textContent = profiled;
+  $("tag").textContent = profiled;
+  const sites = homeSites();
+  const cards = sites.map((site) => `<a class="site" href="#${esc(site.slug)}">
+      <div class="shot">${picture(site)}</div>
+      <div class="row"><b>${esc(site.domain)}</b><span class="count">${esc(site.technologies)} technologies${site.pages_read ? "" : ", not read"}</span></div>
+      ${mixBar(site.stack.map((t) => t.category))}
+      <p class="sub">${site.built_on.length ? esc(site.built_on.join(" · ")) : "Platform not identified"}</p>
+      <p class="sub">Profiled ${esc(site.generated_at.slice(0, 10))}${site.store ? ` · ${esc(storeLine(site.store))}` : ""}</p>
+    </a>`);
+  $("legend").outerHTML = legend().replace("<ul", `<ul id="legend" aria-label="What the colors mean"`);
+  renderCommon();
+  $("shown").textContent = sites.length === L.sites.length ? "" : `${sites.length} of ${L.sites.length} sites${home.technology ? ` use ${home.technology}` : " match"}.`;
+  $("grid").innerHTML = cards.join("") || empty(L.sites.length ? "No site matches. Clear the search or the chosen technology." : "No site has been profiled yet.");
+}
+
+function wireHome() {
+  $("find").addEventListener("input", (event) => { home.text = event.target.value; renderGrid(); });
+  $("order").addEventListener("change", (event) => { home.order = event.target.value; renderGrid(); });
+  $("common").addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-technology]");
+    if (!chip) return;
+    home.technology = home.technology === chip.dataset.technology ? "" : chip.dataset.technology;
+    renderGrid();
+  });
+  const choose = () => { location.hash = `${COMPARE}/${$("compare-first").value}/${$("compare-second").value}`; };
+  $("compare-first").addEventListener("change", choose);
+  $("compare-second").addEventListener("change", choose);
+}
+
+/** Two sites side by side: the technologies both use, and those only one does, grouped by kind. */
+function showCompare(first, second) {
+  const options = (chosen) => L.sites.map((site) => `<option value="${esc(site.slug)}"${site === chosen ? " selected" : ""}>${esc(site.domain)}</option>`).join("");
+  $("compare-first").innerHTML = options(first);
+  $("compare-second").innerHTML = options(second);
+  const names = (entry) => new Set(entry.stack.map((t) => t.name));
+  const inFirst = names(first), inSecond = names(second);
+  const column = (title, stack) => {
+    const sorted = [...stack].sort((a, b) => KIND_ORDER.indexOf(kindOf(a.category)) - KIND_ORDER.indexOf(kindOf(b.category)) || a.name.localeCompare(b.name));
+    return `<div class="card"><h3>${title}<span class="n">${sorted.length}</span></h3>${mixBar(sorted.map((t) => t.category))}${sorted.length ? `<div class="chips">${sorted.map((t) => `<span class="chip">${dot(t.category)}${esc(t.name)}</span>`).join("")}</div>` : `<p class="hint">None.</p>`}</div>`;
+  };
+  const link = (entry) => `<a href="#${esc(entry.slug)}">${esc(entry.domain)}</a>`;
+  $("compare-result").innerHTML = first === second
+    ? empty("Choose two different sites to compare.")
+    : `<div class="versus">
+        ${column(`Only ${link(first)}`, first.stack.filter((t) => !inSecond.has(t.name)))}
+        ${column("Both", first.stack.filter((t) => inSecond.has(t.name)))}
+        ${column(`Only ${link(second)}`, second.stack.filter((t) => !inFirst.has(t.name)))}
+      </div>${legend()}`;
+  $("status").hidden = true;
+  $("library").hidden = true;
+  $("profile").hidden = true;
+  $("compare").hidden = false;
+}
+
+function showLibrary() {
+  renderGrid();
+  $("status").hidden = true;
+  $("profile").hidden = true;
+  $("compare").hidden = true;
+  $("library").hidden = false;
+}
+
+function say(text, failed) {
+  const status = $("status");
+  status.className = failed ? "note" : "hint";
+  status.textContent = text;
+  status.hidden = false;
+}
+
+function load(file) {
+  return fetch(file).then((response) => {
+    if (!response.ok) throw new Error(`${file} answered HTTP ${response.status}`);
+    return response.json();
+  });
+}
+
+function route() {
+  const slug = location.hash.slice(1);
+  const [view, one, two] = slug.split("/");
+  if (view === COMPARE && L.sites.length > 1) {
+    const first = L.sites.find((site) => site.slug === one) || L.sites[0];
+    return showCompare(first, L.sites.find((site) => site.slug === two) || L.sites.find((site) => site !== first));
+  }
+  const entry = L.sites.find((site) => site.slug === slug);
+  if (!entry) return showLibrary();
+  if (!loaded.has(slug)) say(`Loading ${entry.domain}…`, false);
+  Promise.resolve(loaded.get(slug) || load(entry.file))
+    .then((profile) => {
+      loaded.set(slug, profile);
+      if (location.hash.slice(1) !== slug) return; // the reader moved on while this was loading
+      P = profile;
+      showProfile(entry);
+    })
+    .catch((error) => {
+      $("profile").hidden = true;
+      say(`The profile of ${entry.domain} could not be loaded (${error.message}). Its file may not have been published with the library.`, true);
+    });
+}
+
+wireCatalog();
+wireGallery();
+wireHome();
+load(LIBRARY_FILE)
+  .then((library) => {
+    L = library;
+    $("site-picker").innerHTML = L.sites.map((site) => `<option value="${esc(site.slug)}">${esc(site.domain)}</option>`).join("");
+    $("site-picker").addEventListener("change", (event) => { location.hash = event.target.value; });
+    window.addEventListener("hashchange", route);
+    route();
+  })
+  .catch((error) => {
+    say(`The library could not be loaded from ${LIBRARY_FILE} (${error.message}). Publish ${LIBRARY_FILE} beside this page. Opened straight from disk the page cannot read it; open it where it is published.`, true);
+  });
+</script>
+</body>
+</html>

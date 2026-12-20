@@ -1,0 +1,223 @@
+{
+  "technologies": {
+    "Proofpoint": {
+      "cats": [16, 75],
+      "description": "Email security gateway that filters mail before it reaches the mailbox provider.",
+      "website": "https://www.proofpoint.com",
+      "dns": {"MX": ["\\.pphosted\\.com", "\\.ppe-hosted\\.com"], "TXT": ["include:[\\w.-]*pphosted\\.com"]}
+    },
+    "Mimecast": {
+      "cats": [16, 75],
+      "description": "Email security gateway and archiving service.",
+      "website": "https://www.mimecast.com",
+      "dns": {"MX": ["\\.mimecast(?:-offshore)?\\.com"], "TXT": ["include:[\\w.-]*mimecast\\.com"]}
+    },
+    "Barracuda Email Security": {
+      "cats": [16, 75],
+      "description": "Email security gateway.",
+      "website": "https://www.barracuda.com",
+      "dns": {"MX": ["\\.barracudanetworks\\.com"]}
+    },
+    "Microsoft 365": {
+      "cats": [75],
+      "website": "https://www.microsoft.com/microsoft-365",
+      "dns": {"MX": ["\\.mail\\.protection\\.outlook\\.com"], "TXT": ["include:spf\\.protection\\.outlook\\.com"]}
+    },
+    "Google Workspace": {
+      "cats": [75],
+      "website": "https://workspace.google.com",
+      "dns": {"TXT": ["include:_spf\\.google\\.com"]}
+    },
+    "Fastmail": {
+      "cats": [75],
+      "description": "Email hosting.",
+      "website": "https://www.fastmail.com",
+      "dns": {"MX": ["\\.messagingengine\\.com"]}
+    },
+    "Zoho Mail": {
+      "cats": [75],
+      "website": "https://www.zoho.com/mail/",
+      "dns": {"MX": ["\\bmx\\d*\\.zoho\\.(?:com|eu|in)"], "TXT": ["include:[\\w.-]*zoho\\.(?:com|eu|in)"]}
+    },
+    "SendGrid": {
+      "cats": [75],
+      "description": "Email delivery service from Twilio.",
+      "website": "https://sendgrid.com",
+      "dns": {"TXT": ["include:[\\w.-]*sendgrid\\.net"]}
+    },
+    "Mailchimp": {
+      "cats": [32, 75],
+      "website": "https://mailchimp.com",
+      "dns": {"TXT": ["include:servers\\.mcsv\\.net"]}
+    },
+    "Mandrill": {
+      "cats": [75],
+      "description": "Transactional email service from Mailchimp.",
+      "website": "https://mandrillapp.com",
+      "dns": {"TXT": ["include:spf\\.mandrillapp\\.com"]}
+    },
+    "Postmark": {
+      "cats": [75],
+      "description": "Transactional email delivery service.",
+      "website": "https://postmarkapp.com",
+      "dns": {"TXT": ["include:spf\\.mtasv\\.net"]}
+    },
+    "Shopify": {
+      "cats": [6],
+      "website": "https://www.shopify.com",
+      "dns": {"TXT": ["include:shops\\.shopify\\.com"], "CNAME": ["shops\\.myshopify\\.com"]}
+    },
+    "Gorgias": {
+      "cats": [52],
+      "website": "https://www.gorgias.com",
+      "scriptSrc": ["\\.gorgias\\.chat/"],
+      "xhr": ["\\.gorgias\\.chat$"]
+    },
+    "Better Stack": {
+      "cats": [78],
+      "description": "Logging, uptime monitoring and real user monitoring.",
+      "website": "https://betterstack.com",
+      "xhr": ["\\.betterstackdata\\.com$"]
+    },
+    "Tencent Exmail": {
+      "cats": [75],
+      "description": "Business email hosting from Tencent (QQ enterprise mail).",
+      "website": "https://exmail.qq.com",
+      "dns": {"MX": ["^mxbiz\\d*\\.qq\\.com$"], "TXT": ["include:spf\\.mail\\.qq\\.com"]}
+    },
+    "UpPromote": {
+      "cats": [71],
+      "description": "Affiliate and referral marketing app for Shopify stores.",
+      "website": "https://uppromote.com",
+      "scriptSrc": ["\\.uppromote\\.com/"]
+    },
+    "Namecheap DNS": {
+      "cats": [88],
+      "description": "DNS hosting from the registrar Namecheap.",
+      "website": "https://www.namecheap.com",
+      "dns": {"NS": ["\\.registrar-servers\\.com"]}
+    },
+    "Azure DNS": {
+      "cats": [88],
+      "description": "DNS hosting on Microsoft Azure.",
+      "website": "https://azure.microsoft.com/products/dns",
+      "dns": {"NS": ["\\.azure-dns\\.(?:com|net|org|info)"]}
+    },
+    "NS1": {
+      "cats": [88],
+      "description": "Managed DNS, now IBM NS1 Connect.",
+      "website": "https://www.ibm.com/products/ns1-connect",
+      "dns": {"NS": ["\\.nsone\\.net"]}
+    },
+    "DNSimple": {
+      "cats": [88],
+      "description": "DNS hosting and domain registration.",
+      "website": "https://dnsimple.com",
+      "dns": {"NS": ["\\.dnsimple(?:-edge)?\\.(?:com|net|org)"]}
+    },
+    "DigitalOcean DNS": {
+      "cats": [88],
+      "description": "DNS hosting on DigitalOcean.",
+      "website": "https://www.digitalocean.com",
+      "dns": {"NS": ["\\.digitalocean\\.com"]}
+    },
+    "DNS Made Easy": {
+      "cats": [88],
+      "description": "Managed DNS.",
+      "website": "https://dnsmadeeasy.com",
+      "dns": {"NS": ["\\.dnsmadeeasy\\.com"]}
+    },
+    "UltraDNS": {
+      "cats": [88],
+      "description": "Managed DNS from Vercara.",
+      "website": "https://vercara.com/ultradns",
+      "dns": {"NS": ["\\.ultradns\\.(?:com|net|org|biz|info|co\\.uk)"]}
+    },
+    "Akamai Edge DNS": {
+      "cats": [88],
+      "description": "Managed DNS from Akamai.",
+      "website": "https://www.akamai.com/products/edge-dns",
+      "dns": {"NS": ["\\.akam\\.net"]}
+    }
+  },
+  "suppressed": {
+    "Trident AB": "Its only pattern is the text 'Trident/', the Internet Explorer engine name, which ordinary scripts on Shopify stores contain.",
+    "Cart Functionality": "It is a catch-all for any page that mentions a cart, not a platform, and it outranks the real commerce platform or gives a site with no store a Commerce entry."
+  },
+  "verifications": {
+    "google-site-verification": "Google Search Console",
+    "facebook-domain-verification": "Meta Business",
+    "apple-domain-verification": "Apple",
+    "MS": "Microsoft 365",
+    "atlassian-domain-verification": "Atlassian",
+    "docusign": "DocuSign",
+    "adobe-idp-site-verification": "Adobe",
+    "stripe-verification": "Stripe",
+    "slack-domain-verification": "Slack",
+    "zoom-domain-verification": "Zoom",
+    "ZOOM_verify": "Zoom",
+    "klaviyo-site-verification": "Klaviyo",
+    "pinterest-site-verification": "Pinterest",
+    "shopify-verification-code": "Shopify",
+    "openai-domain-verification": "OpenAI",
+    "anthropic-domain-verification": "Anthropic",
+    "hubspot-developer-verification": "HubSpot",
+    "onetrust-domain-verification": "OneTrust",
+    "miro-verification": "Miro",
+    "canva-site-verification": "Canva",
+    "1password-site-verification": "1Password",
+    "dropbox-domain-verification": "Dropbox",
+    "cisco-ci-domain-verification": "Cisco Webex",
+    "mongodb-site-verification": "MongoDB",
+    "twilio-domain-verification": "Twilio",
+    "have-i-been-pwned-verification": "Have I Been Pwned",
+    "globalsign-domain-verification": "GlobalSign",
+    "yandex-verification": "Yandex",
+    "tiktok-developers-site-verification": "TikTok for Developers",
+    "ahrefs-site-verification": "Ahrefs",
+    "wiz-domain-verification": "Wiz",
+    "jamf-site-verification": "Jamf",
+    "airtable-verification": "Airtable",
+    "linear-domain-verification": "Linear",
+    "postman-domain-verification": "Postman",
+    "notion-domain-verification": "Notion",
+    "amazonses": "Amazon SES",
+    "protonmail-verification": "Proton Mail",
+    "zoho-verification": "Zoho",
+    "brevo-code": "Brevo",
+    "mailru-verification": "Mail.ru",
+    "webexdomainverification": "Cisco Webex",
+    "status-page-domain-verification": "Atlassian Statuspage",
+    "teamviewer-sso-verification": "TeamViewer",
+    "smartsheet-site-validation": "Smartsheet",
+    "box-domain-verification": "Box",
+    "fastly-domain-delegation": "Fastly",
+    "knowbe4-site-verification": "KnowBe4",
+    "liveramp-site-verification": "LiveRamp",
+    "segment-site-verification": "Segment",
+    "calendly-site-verification": "Calendly",
+    "rippling-domain-verification": "Rippling"
+  },
+  "identifiers": [
+    {"name": "Google Tag Manager container", "pattern": "\\b(GTM-[A-Z0-9]{4,10})\\b"},
+    {"name": "Google Analytics 4 measurement ID", "pattern": "[?&](?:id|tid)=(G-[A-Z0-9]{6,12})\\b"},
+    {"name": "Google Analytics 4 measurement ID", "pattern": "gtag\\(\\s*['\"]config['\"]\\s*,\\s*['\"](G-[A-Z0-9]{6,12})['\"]"},
+    {"name": "Universal Analytics property", "pattern": "\\b(UA-\\d{4,10}-\\d{1,4})\\b"},
+    {"name": "Google Ads account", "pattern": "\\b(AW-\\d{8,12})\\b"},
+    {"name": "Meta Pixel", "pattern": "facebook\\.com/tr/?\\?(?:[^#\\s\"']*&)?id=(\\d{10,20})\\b"},
+    {"name": "Meta Pixel", "pattern": "fbq\\(\\s*['\"]init['\"]\\s*,\\s*['\"](\\d{10,20})['\"]"},
+    {"name": "TikTok Pixel", "pattern": "analytics\\.tiktok\\.com/i18n/pixel/events\\.js\\?(?:[^#\\s\"']*&)?sdkid=([A-Z0-9]{15,25})\\b"},
+    {"name": "TikTok Pixel", "pattern": "ttq\\.load\\(\\s*['\"]([A-Z0-9]{15,25})['\"]"},
+    {"name": "Klaviyo account", "pattern": "klaviyo\\.com/onsite/js/[^?\\s\"']*\\?(?:[^#\\s\"']*&)?company_id=([A-Za-z0-9]{6})\\b"},
+    {"name": "Shopify store", "pattern": "\\b([a-z0-9][a-z0-9-]{1,60}\\.myshopify\\.com)\\b"},
+    {"name": "Hotjar site", "pattern": "static\\.hotjar\\.com/c/hotjar-(\\d+)\\.js"},
+    {"name": "Microsoft Clarity project", "pattern": "clarity\\.ms/tag/([a-z0-9]{6,16})\\b"},
+    {"name": "Pinterest tag", "pattern": "pintrk\\(\\s*['\"]load['\"]\\s*,\\s*['\"](\\d{10,20})['\"]"},
+    {"name": "LinkedIn Insight partner", "pattern": "_linkedin_partner_id\\s*=\\s*['\"]?(\\d{4,12})"},
+    {"name": "LinkedIn Insight partner", "pattern": "px\\.ads\\.linkedin\\.com/collect/?\\?(?:[^#\\s\"']*&)?pid=(\\d{4,12})\\b"},
+    {"name": "Snap Pixel", "pattern": "snaptr\\(\\s*['\"]init['\"]\\s*,\\s*['\"]([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})['\"]"},
+    {"name": "Microsoft Advertising tag", "pattern": "bat\\.bing\\.com/(?:bat\\.js|action/0)\\?(?:[^#\\s\"']*&)?ti=(\\d{6,12})\\b"},
+    {"name": "PostHog project key", "pattern": "\\b(phc_[A-Za-z0-9]{30,50})\\b"},
+    {"name": "Sentry project", "pattern": "@(o\\d+\\.ingest(?:\\.[a-z]{2})?\\.sentry\\.io/\\d+)\\b"}
+  ]
+}

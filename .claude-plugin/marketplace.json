@@ -1,0 +1,14 @@
+{
+  "name": "lucidex-site-tech-profile",
+  "description": "A skill that works out what a website runs by visiting it, from Lucidex Group.",
+  "owner": {
+    "name": "Lucidex Group"
+  },
+  "plugins": [
+    {
+      "name": "site-tech-profile",
+      "source": "./plugin",
+      "description": "Profile any website: what it is built on, the tools it uses, how its business can be reached, and a store's catalog. Each profile joins a library page of your own."
+    }
+  ]
+}

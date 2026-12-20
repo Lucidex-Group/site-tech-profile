@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Profiles made by running the skill in this folder: each person's own, never part of the project
+site-tech-profiles/

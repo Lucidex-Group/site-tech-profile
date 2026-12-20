@@ -1,0 +1,11 @@
+{
+  "name": "site-tech-profile",
+  "version": "1.0.0",
+  "description": "Works out what a website runs (ecommerce platform, analytics, marketing tags, frameworks, hosting, email and DNS providers, contact details, a store's catalog) by visiting it directly, and keeps a library page of every site you profile.",
+  "author": {
+    "name": "Lucidex Group"
+  },
+  "homepage": "https://lucidex-group.github.io/site-tech-profile/",
+  "repository": "https://github.com/Lucidex-Group/site-tech-profile",
+  "license": "MIT"
+}
