@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site technology profile: see what any website is built on</title>
+<meta name="claude:search" content="An introduction to Site technology profile, a free skill for Claude Code that works out what a website runs: ecommerce platform, analytics, hosting, email and DNS, trackers and contact details. The page explains what a profile holds, shows pictures of the library page, and gives the install commands with copy buttons and links to the download. A light, single-column product page; similar in purpose to a website technology lookup.">
+<meta name="description" content="A skill for Claude that works out what a website runs by visiting it, and keeps a library of every site you profile.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f6f8;--surface:#fff;--soft:#eceef2;--ink:#171a21;--muted:#5b6270;--line:#dfe2e8;
+  --commerce:#c2378f;--audience:#dd7a17;--build:#6a54dc;--delivery:#1f78d1;--trust:#0c8c8c;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+header.top b{font-size:17px;letter-spacing:-.01em}
+header.top nav{display:flex;gap:22px;font-size:15px}
+header.top nav a{text-decoration:none;color:var(--muted)}
+header.top nav a:hover{color:var(--ink)}
+.hero{padding:72px 0 40px}
+.tag{font:500 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(40px,7vw,72px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 20px;font-weight:700}
+h1 span{color:var(--muted)}
+.lede{font-size:20px;color:var(--muted);max-width:640px;margin:0 0 30px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.button{display:inline-block;padding:13px 20px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-weight:600;font-size:16px}
+.button.primary{background:var(--ink);color:#fff}
+.button:hover{opacity:.85}
+figure{margin:0}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:0 12px 40px rgba(23,26,33,.08)}
+.shot img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:10px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+section.first{border-top:0;padding-top:16px}
+h2{font-size:32px;letter-spacing:-.02em;line-height:1.15;margin:0 0 10px}
+.sub{color:var(--muted);max-width:640px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:9px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.grid>*,.two>*,ol.steps>li{min-width:0}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:16px;counter-reset:step}
+ol.steps li{counter-increment:step;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px 20px 64px;position:relative}
+ol.steps li::before{content:counter(step);position:absolute;left:20px;top:20px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:600 14px/28px var(--body);text-align:center}
+ol.steps h3{margin:0 0 4px;font-size:17px}
+ol.steps p{margin:0 0 10px;color:var(--muted);font-size:15.5px}
+ol.steps p:last-child{margin-bottom:0}
+pre{margin:8px 0 0;background:var(--ink);color:#f2f3f5;border-radius:10px;padding:13px 16px;font:14px/1.5 var(--mono);overflow-x:auto}
+code{font:.92em var(--mono);background:var(--soft);padding:1px 6px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+.cmd{position:relative}
+.cmd pre{padding-right:84px}
+.cmd button{position:absolute;top:8px;right:8px;font:600 13px/1 var(--body);color:#f2f3f5;background:rgba(255,255,255,.14);border:0;border-radius:7px;padding:8px 11px;cursor:pointer}
+.cmd button:hover{background:rgba(255,255,255,.24)}
+.cmd button:focus-visible,.button:focus-visible,a:focus-visible{outline:2px solid var(--delivery);outline-offset:2px}
+ul.plain{margin:0;padding-left:20px;color:var(--muted)}
+ul.plain li{margin:6px 0}
+ul.plain b{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14.5px}
+footer p{margin:6px 0}
+@media (max-width:640px){header.top nav{display:none}.hero{padding-top:44px}section{padding:40px 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <b>Site technology profile</b>
+  <nav aria-label="On this page">
+    <a href="#finds">What it finds</a>
+    <a href="#install">Install</a>
+    <a href="#limits">Limits</a>
+    <a href="https://lucidex-group.github.io/site-tech-profile/">Project page</a>
+    <a href="https://github.com/Lucidex-Group/site-tech-profile">GitHub</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="tag">A skill for Claude</div>
+  <h1>See what any site is <span>built on</span></h1>
+  <p class="lede">Give Claude a domain. It visits the site in a browser, reads its DNS, certificate and robots.txt, and tells you what the site runs, with the evidence for every finding. Each site joins a library page of your own.</p>
+  <div class="actions">
+    <a class="button primary" href="https://lucidex-group.github.io/site-tech-profile/">Get the skill</a>
+    <a class="button" href="#install">How to install</a>
+    <a class="button" href="https://github.com/Lucidex-Group/site-tech-profile/archive/refs/heads/main.zip">Download (.zip)</a>
+  </div>
+</div>
+
+<section class="first">
+  <figure>
+    <div class="shot"><img src="images/profile.webp" width="2400" height="2200" alt="A profile of lucidexgroup.com: 17 technologies in 14 categories, with tabs for technologies, commerce, contact, trackers, email and DNS, hosting, security, subdomains, hosts contacted and coverage."></div>
+    <figcaption>A profile, as the library page shows it. The example is the author's own company site.</figcaption>
+  </figure>
+</section>
+
+<section id="finds">
+  <h2>What it finds</h2>
+  <p class="sub">One profile per site, split into sections. Color says what kind of technology something is.</p>
+  <div class="grid">
+    <div class="card"><h3><i class="dot" style="background:var(--build)"></i>Technologies</h3><p>Ecommerce platform, frameworks, analytics, advertising and marketing tags, hosting and CDN. Each with what matched and how sure the match is.</p></div>
+    <div class="card"><h3><i class="dot" style="background:var(--commerce)"></i>Commerce</h3><p>For a store, its catalog: every published product of a Shopify store, or a sample of product pages on any other platform. With a sortable table and a picture gallery.</p></div>
+    <div class="card"><h3><i class="dot" style="background:var(--audience)"></i>Contact</h3><p>The emails, phone numbers, postal addresses and social accounts the site publishes, each with the page it was found on.</p></div>
+    <div class="card"><h3><i class="dot" style="background:var(--audience)"></i>Trackers and IDs</h3><p>Tracker and account identifiers found in the pages, listed so you can search for them elsewhere.</p></div>
+    <div class="card"><h3><i class="dot" style="background:var(--delivery)"></i>Email, DNS and hosting</h3><p>Mail provider, DNS provider, the network behind the site, and the services the domain has proved ownership to.</p></div>
+    <div class="card"><h3><i class="dot" style="background:var(--trust)"></i>Security and coverage</h3><p>Security headers, certificate, subdomains from the public certificate log, every other host the pages loaded from, and a plain note of anything that could not be read.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>A library of your own</h2>
+  <p class="sub">Every site you profile becomes a card. Search by site or technology, sort, see which technologies your sites share, and compare two sites side by side.</p>
+  <div class="two">
+    <figure><div class="shot"><img src="images/library.webp" width="2400" height="1600" alt="The library's opening view with one site profiled, a search box, a sort menu and a button to compare two sites." loading="lazy"></div><figcaption>The opening view, after the first site.</figcaption></figure>
+    <figure><div class="shot"><img src="images/email-dns.webp" width="2400" height="1640" alt="The Email and DNS section of a profile." loading="lazy"></div><figcaption>The Email and DNS section.</figcaption></figure>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p class="sub">This page is an introduction; the skill itself is on the <a href="https://lucidex-group.github.io/site-tech-profile/">project page</a>. The profiler runs on your computer, so it needs Claude Code, in the desktop app or a terminal. Claude in a browser alone cannot run it.</p>
+  <ol class="steps">
+    <li>
+      <h3>Have Claude Code and uv</h3>
+      <p><a href="https://claude.com/claude-code">Claude Code</a> runs the skill. <a href="https://docs.astral.sh/uv/">uv</a> installs Python and the packages the skill uses, the first time it runs.</p>
+    </li>
+    <li>
+      <h3>Add the plugin</h3>
+      <p>In Claude Code, run these two commands:</p>
+      <pre><code>/plugin marketplace add Lucidex-Group/site-tech-profile</code></pre>
+      <pre><code>/plugin install site-tech-profile@lucidex-site-tech-profile</code></pre>
+      <p style="margin-top:10px">Or <a href="https://github.com/Lucidex-Group/site-tech-profile/archive/refs/heads/main.zip">download the .zip</a> and copy <code>plugin/skills/site-tech-profile</code> into <code>~/.claude/skills/</code>.</p>
+    </li>
+    <li>
+      <h3>Profile a site</h3>
+      <p>Open the folder where you want your profiles kept, and ask:</p>
+      <pre><code>profile example.com</code></pre>
+      <p style="margin-top:10px">The first run downloads a browser and the fingerprint list and takes a few minutes. After that, a site takes about a minute.</p>
+    </li>
+  </ol>
+</section>
+
+<section>
+  <h2>Your profiles stay yours</h2>
+  <div class="grid">
+    <div class="card"><h3>On your computer</h3><p>Profiles are written to <code>site-tech-profiles/</code> in the folder you are working in: the data, a readable report, and a picture of the home page.</p></div>
+    <div class="card"><h3>In your Claude account</h3><p>The library page is a private artifact that Claude creates in your own account. Sharing it is up to you.</p></div>
+    <div class="card"><h3>Nothing comes back here</h3><p>The skill sends nothing to this project or its authors. It contacts only the site you name, public DNS, and the public certificate log.</p></div>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>What it reads, and what it cannot see</h2>
+  <div class="two">
+    <div class="card">
+      <h3>It reads only what a site shows any visitor</h3>
+      <ul class="plain">
+        <li>Up to five pages, public DNS records, the certificate, robots.txt.</li>
+        <li>It does not log in anywhere.</li>
+        <li><b>It does not work around blocks.</b> A page that answers with a bot check or a refusal is reported as not read.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>A detection is a match, not a confirmation</h3>
+      <ul class="plain">
+        <li>Only what the site serves today; there is no history.</li>
+        <li>Not tags that load only after a visitor accepts cookies, logs in or checks out.</li>
+        <li>Not server-side tools that leave no trace in pages, headers or DNS.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>MIT licensed. Source and issues: <a href="https://github.com/Lucidex-Group/site-tech-profile">github.com/Lucidex-Group/site-tech-profile</a>.</p>
+  <p>Technologies are recognised with the open fingerprint list <a href="https://github.com/enthec/webappanalyzer">enthec/webappanalyzer</a> (GPL-3.0), which the skill downloads when it runs. The descriptions of technologies in the picture above come from that list.</p>
+  <p>From <a href="https://lucidexgroup.com">Lucidex Group</a>.</p>
+</footer>
+
+</div>
+<script>
+for (const pre of document.querySelectorAll("pre")) {
+  const box = document.createElement("div");
+  box.className = "cmd";
+  pre.replaceWith(box);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Copy";
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent.trim());
+      button.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = "Selected";
+    }
+    setTimeout(() => { button.textContent = "Copy"; }, 1600);
+  });
+  box.append(pre, button);
+}
+</script>
+</body>
+</html>

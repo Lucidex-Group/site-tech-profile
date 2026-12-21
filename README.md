@@ -83,6 +83,9 @@ cd plugin/skills/site-tech-profile
 uv run pytest
 ```
 
+`docs/` is the project's web page. `explore/index.html` is the same content as
+a Claude artifact page, which takes its pictures from `docs/images/`.
+
 ## License
 
 MIT; see [LICENSE](LICENSE). The technology fingerprints are a separate GPL-3.0 work
